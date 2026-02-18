@@ -1,0 +1,221 @@
+// IMAGE CAROUSEL
+let slides = document.querySelectorAll(".image-carousel img");
+let currentSlide = 0;
+
+function changeSlide() {
+  slides[currentSlide].classList.remove("active");
+  currentSlide = (currentSlide + 1) % slides.length;
+  slides[currentSlide].classList.add("active");
+}
+
+setInterval(changeSlide, 5000);
+
+// QUOTES CAROUSEL
+const quotes = [
+  "The heart that remembers Allah never feels alone.",
+  "Purify your soul before seeking knowledge.",
+  "Silence is the language of the sincere seeker."
+];
+
+let quoteIndex = 0;
+const quoteText = document.getElementById("quote-text");
+
+function changeQuote() {
+  quoteText.style.opacity = 0;
+
+  setTimeout(() => {
+    quoteIndex = (quoteIndex + 1) % quotes.length;
+    quoteText.textContent = quotes[quoteIndex];
+    quoteText.style.opacity = 1;
+  }, 500);
+}
+
+quoteText.textContent = quotes[0];
+setInterval(changeQuote, 6000);
+
+// GREGORIAN DATE
+const today = new Date();
+document.getElementById("gregorian-date").innerText =
+  today.toDateString();
+
+// ISLAMIC DATE
+const islamicDate = new Intl.DateTimeFormat('en-TN-u-ca-islamic', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric'
+}).format(today);
+
+document.getElementById("islamic-date").innerText =
+  islamicDate + " AH";
+
+
+// LOAD BOOKS
+fetch("assets/data/books.json")
+  .then(response => response.json())
+  .then(data => {
+    const container = document.getElementById("books-container");
+
+    data.forEach(book => {
+      const bookCard = document.createElement("div");
+      bookCard.classList.add("book-card");
+
+      bookCard.innerHTML = `
+        <img src="${book.cover}" alt="${book.title}">
+        <h3>${book.title}</h3>
+        <p>${book.description}</p>
+      `;
+
+      bookCard.onclick = () => {
+        window.location.href = `books/book-detail.html?id=${book.id}`;
+      };
+
+      container.appendChild(bookCard);
+    });
+  });
+// LOAD VIDEOS
+fetch("assets/data/videos.json")
+  .then(res => res.json())
+  .then(videos => {
+
+    const container = document.getElementById("videos-carousel");
+
+    videos.forEach(video => {
+
+      const thumbnail = `https://img.youtube.com/vi/${video.videoId}/hqdefault.jpg`;
+
+      const card = document.createElement("div");
+      card.classList.add("video-card");
+
+      card.innerHTML = `
+        <img src="${thumbnail}" alt="${video.title}">
+        <h3>${video.title}</h3>
+      `;
+
+      card.addEventListener("click", () => {
+        window.open(`https://www.youtube.com/watch?v=${video.videoId}`, "_blank");
+      });
+
+      container.appendChild(card);
+    });
+
+    document.querySelector(".next-video").addEventListener("click", () => {
+      container.scrollBy({ left: 300, behavior: "smooth" });
+    });
+
+    document.querySelector(".prev-video").addEventListener("click", () => {
+      container.scrollBy({ left: -300, behavior: "smooth" });
+    });
+
+  });
+
+  // LOAD VIDEOS
+fetch("assets/data/videos.json")
+  .then(res => res.json())
+  .then(videos => {
+
+    const container = document.getElementById("videos-carousel");
+
+    videos.forEach(video => {
+
+      const thumbnail = `https://img.youtube.com/vi/${video.videoId}/hqdefault.jpg`;
+
+      const card = document.createElement("div");
+      card.classList.add("video-card");
+
+      card.innerHTML = `
+        <img src="${thumbnail}" alt="${video.title}">
+        <h3>${video.title}</h3>
+      `;
+
+      card.addEventListener("click", () => {
+        window.open(`https://www.youtube.com/watch?v=${video.videoId}`, "_blank");
+      });
+
+      container.appendChild(card);
+    });
+
+    document.querySelector(".next-video").addEventListener("click", () => {
+      container.scrollBy({ left: 300, behavior: "smooth" });
+    });
+
+    document.querySelector(".prev-video").addEventListener("click", () => {
+      container.scrollBy({ left: -300, behavior: "smooth" });
+    });
+
+  });
+
+  window.addEventListener("scroll", function () {
+  const header = document.querySelector(".main-header");
+
+  if (window.scrollY > 50) {
+    header.style.background = "rgba(0,0,0,0.7)";
+    header.style.backdropFilter = "blur(5px)";
+  } else {
+    header.style.background = "transparent";
+    header.style.backdropFilter = "none";
+  }
+});
+
+// load component js
+
+function loadComponent(id, file, callback) {
+    fetch(file)
+        .then(res => res.text())
+        .then(data => {
+            document.getElementById(id).innerHTML = data;
+            if (callback) callback();
+        })
+        .catch(err => console.error("Component load error:", err));
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Check if current page is inside /pages/
+    const pathParts = window.location.pathname.split("/");
+    const isInsidePages = pathParts.includes("pages");
+
+    const componentPath = isInsidePages ? "../components/" : "components/";
+
+    loadComponent("header", componentPath + "header.html", function () {
+
+        const menuToggle = document.getElementById("menu-toggle");
+        const navMenu = document.getElementById("nav-menu");
+
+        if (menuToggle && navMenu) {
+            menuToggle.addEventListener("click", function () {
+                navMenu.classList.toggle("active");
+            });
+        }
+
+        const dropdownLinks = document.querySelectorAll(".dropdown > a");
+
+        dropdownLinks.forEach(link => {
+            link.addEventListener("click", function (e) {
+                if (window.innerWidth <= 768) {
+                    e.preventDefault();
+                    const parent = this.parentElement;
+                    const submenu = this.nextElementSibling;
+
+                    document.querySelectorAll(".dropdown").forEach(drop => {
+                        if (drop !== parent) {
+                            drop.classList.remove("open");
+                            const sub = drop.querySelector(".submenu");
+                            if (sub) sub.classList.remove("active");
+                        }
+                    });
+
+                    parent.classList.toggle("open");
+                    submenu.classList.toggle("active");
+                }
+            });
+        });
+
+    });
+
+    loadComponent("footer", componentPath + "footer.html");
+
+});
+
+
+
+
